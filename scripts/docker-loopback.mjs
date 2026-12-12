@@ -15,6 +15,14 @@ export function restrictBindings(config, containerName) {
   return config;
 }
 
+// Supabase initializes schema in transient containers without published ports or project labels.
+// Forward those unchanged; every port-publishing create still requires the exact project identity.
+export function prepareCreate(config, containerName) {
+  if(config.HostConfig?.PublishAllPorts) throw new Error('Publicación dinámica de puertos rechazada.');
+  const published=Object.values(config.HostConfig?.PortBindings ?? {}).some(bindings=>bindings?.length);
+  return published ? restrictBindings(config,containerName) : config;
+}
+
 export async function withLoopbackDocker(run) {
   const endpoint=JSON.parse(execFileSync('docker',['context','inspect','--format','{{json .Endpoints.docker.Host}}'],{encoding:'utf8'}));
   const upstreamPath=endpoint.startsWith('npipe:') ? endpoint.replace(/^npipe:\/\//,'').replaceAll('/','\\') : endpoint.startsWith('unix://') ? endpoint.slice(7) : null;
@@ -30,7 +38,7 @@ export async function withLoopbackDocker(run) {
         const chunks=[]; let length=0;
         for await(const chunk of request) { length+=chunk.length; if(length>2*1024*1024) throw new Error('Solicitud demasiado grande.'); chunks.push(chunk); }
         const url=new URL(request.url,'http://docker.local');
-        body=Buffer.from(JSON.stringify(restrictBindings(JSON.parse(Buffer.concat(chunks).toString()),url.searchParams.get('name') ?? '')));
+        body=Buffer.from(JSON.stringify(prepareCreate(JSON.parse(Buffer.concat(chunks).toString()),url.searchParams.get('name') ?? '')));
       }
       const headers={...request.headers};
       if(body) { headers['content-length']=String(body.length); delete headers['transfer-encoding']; }
