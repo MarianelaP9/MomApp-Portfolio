@@ -47,6 +47,7 @@ jobs:
           npm run typecheck
           npm test
       - name: Supabase exclusivamente local e independiente
+        id: services
         run: |
           npm run db:start
           npm run local:env
@@ -91,5 +92,5 @@ jobs:
             test-results/inicio-mobile.png
           retention-days: 1
       - name: Detener solo la instancia de este runner
-        if: always()
+        if: ${{ always() && steps.services.outcome != 'skipped' }}
         run: npm run db:stop
