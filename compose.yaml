@@ -1,0 +1,37 @@
+name: momapp-portfolio
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    init: true
+    env_file: .env.local
+    environment:
+      SUPABASE_SERVER_URL: http://supabase_kong_momapp-portfolio:8000
+      NEXT_TELEMETRY_DISABLED: "1"
+      WATCHPACK_POLLING: "true"
+    ports:
+      - "127.0.0.1:5300:3000"
+    volumes:
+      - .:/app
+      - app_dependencies:/app/node_modules
+      - app_next:/app/.next
+    networks:
+      - supabase
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+networks:
+  supabase:
+    external: true
+    name: momapp-portfolio
+volumes:
+  app_dependencies:
+  app_next:

@@ -1,0 +1,32 @@
+# Node / Next.js
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+*.log
+.vercel/
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.DS_Store
+# Supabase local
+supabase/.temp/
+supabase/.branches/
+# Archivos locales sensibles
+/private/
+/local-data/
+/backups/
+# Resultados efímeros y fuentes originales
+/test-results/
+/playwright-report/
+/tmp/
+/node_modules.previous-stage01/
+*.pdf
+
+# Temporales de la verificación
+.ci-*

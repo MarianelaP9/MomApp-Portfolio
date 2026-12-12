@@ -1,0 +1,52 @@
+{
+  "name": "momapp-portfolio",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=24.11.1 <25"
+  },
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "dev:docker": "next dev --hostname 0.0.0.0 --webpack",
+    "build": "next build --webpack",
+    "start": "next start --hostname 127.0.0.1",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run tests/unit",
+    "test:integration": "node --env-file=.env.local --test --test-concurrency=1 tests/integration/*.test.mjs",
+    "test:e2e": "playwright test",
+    "local:env": "node scripts/local-env.mjs",
+    "local:seed": "node --env-file=.env.local scripts/seed-local.mjs",
+    "db:start": "node scripts/supabase-local.mjs start",
+    "db:stop": "node scripts/supabase-local.mjs stop",
+    "db:migrate": "supabase migration up --local",
+    "db:test": "supabase test db --network-id momapp-portfolio"
+  },
+  "dependencies": {
+    "@supabase/ssr": "0.12.7",
+    "@supabase/supabase-js": "2.119.2",
+    "next": "16.4.6",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "0.0.1"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@eslint/js": "10.0.1",
+    "@next/eslint-plugin-next": "16.4.6",
+    "@playwright/test": "1.65.1",
+    "@tailwindcss/postcss": "4.3.5",
+    "@types/node": "24.10.1",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "eslint": "10.16.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "17.14.0",
+    "pg": "8.23.1",
+    "supabase": "3.4.0",
+    "tailwindcss": "4.3.5",
+    "typescript": "5.9.3",
+    "typescript-eslint": "8.74.0",
+    "vitest": "5.1.2"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "$schema": "https://supabase.com/schemas/config/v1.json",
+  "project_id": "momapp-portfolio",
+  "api": {
+    "enabled": true, "port": 55321, "schemas": ["public"],
+    "extra_search_path": ["public", "extensions"], "max_rows": 100,
+    "auto_expose_new_tables": false
+  },
+  "db": {
+    "port": 55322, "shadow_port": 55320, "major_version": 17,
+    "migrations": { "enabled": true },
+    "seed": { "enabled": false }
+  },
+  "studio": { "enabled": true, "port": 55323, "api_url": "http://127.0.0.1" },
+  "local_smtp": { "enabled": true, "port": 55324 },
+  "realtime": { "enabled": false },
+  "storage": { "enabled": false },
+  "analytics": { "enabled": false },
+  "edge_runtime": { "enabled": false },
+  "auth": {
+    "enabled": true,
+    "site_url": "http://127.0.0.1:5300",
+    "additional_redirect_urls": ["http://127.0.0.1:5300/auth/confirm"],
+    "enable_signup": false, "enable_anonymous_sign_ins": false,
+    "enable_refresh_token_rotation": true, "minimum_password_length": 12,
+    "password_requirements": "lower_upper_letters_digits",
+    "rate_limit": { "email_sent": 30, "sign_in_sign_ups": 100, "token_verifications": 100 },
+    "email": {
+      "enabled": true, "enable_confirmations": true, "double_confirm_changes": true,
+      "secure_password_change": true, "max_frequency": "2s", "otp_expiry": 1800,
+      "template": {
+        "invite": { "subject": "Invitación privada a MomApp local", "content_path": "./supabase/templates/invite.html" },
+        "recovery": { "subject": "Recupera tu acceso a MomApp local", "content_path": "./supabase/templates/recovery.html" }
+      }
+    }
+  }
+}

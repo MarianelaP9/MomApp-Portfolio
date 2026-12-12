@@ -1,0 +1,7 @@
+import Link from "next/link";
+import { Icon } from "@/components/icons";
+import { TextSizeControl } from "@/components/ui-preferences";
+
+export function AuthPanel({ title, description, children }: { title: string; description: string; children: React.ReactNode }) {
+  return <main id="contenido" className="auth-layout"><section className="auth-story" aria-label="Acerca de MomApp"><div className="brand"><span className="brand-icon"><Icon name="leaf" size={27} /></span>MomApp<span className="beta-tag">Beta privada</span></div><div><span className="eyebrow">Un espacio para cuidar juntos</span><h1>Más claridad.<br />Más tranquilidad.</h1><p>La información que necesitan, en un solo lugar. Para acompañar y cuidar, en familia.</p><div className="story-note"><Icon name="heart" /><span>Cada cuidado cuenta.<br /><strong>Cada persona también.</strong></span></div></div><p className="story-footer">Privado para tu familia. Sin órdenes ni reproches.</p></section><section className="auth-content"><div className="auth-card"><div className="auth-preferences"><TextSizeControl /></div><span className="pill">Demostración</span><h2>{title}</h2><p className="muted">{description}</p>{children}<div className="auth-note"><Icon name="people" size={22} /><p>El acceso es personal y por invitación. No hay registro público.</p></div><Link className="text-link" href="/acceso">Volver al acceso</Link></div><p className="auth-footer">Cuidar juntos, con claridad.</p></section></main>;
+}

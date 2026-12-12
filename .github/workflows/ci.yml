@@ -1,0 +1,95 @@
+name: Verificación de MomApp
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**/*.md", "docs/capturas/**"]
+  pull_request:
+    branches: [main]
+    paths-ignore: ["**/*.md", "docs/capturas/**"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: momapp-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  verification:
+    name: Código, permisos y navegación local
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      SUPABASE_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.11.1'
+          cache: npm
+      - name: Dependencias reproducibles y auditoría
+        run: |
+          npm ci
+          npm audit --audit-level=low
+      - name: Gitleaks sobre la distribución pública
+        run: |
+          mkdir /tmp/momapp-public
+          git archive HEAD | tar -x -C /tmp/momapp-public
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz -o /tmp/gitleaks.tar.gz
+          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_checksums.txt -o /tmp/checksums.txt
+          EXPECTED="$(awk '/gitleaks_8.30.1_linux_x64.tar.gz$/ {print $1}' /tmp/checksums.txt)"
+          test -n "$EXPECTED"
+          echo "$EXPECTED  /tmp/gitleaks.tar.gz" | sha256sum -c -
+          tar -xzf /tmp/gitleaks.tar.gz -C /tmp gitleaks
+          /tmp/gitleaks dir /tmp/momapp-public --redact --no-banner
+      - name: Lint, tipos y pruebas unitarias
+        run: |
+          npm run lint
+          npm run typecheck
+          npm test
+      - name: Supabase exclusivamente local e independiente
+        run: |
+          npm run db:start
+          npm run local:env
+          npm run local:seed
+      - name: Ocultar credenciales efímeras en logs
+        run: |
+          node --input-type=module <<'NODE'
+          import fs from 'node:fs';
+          for (const line of fs.readFileSync('.env.local','utf8').split(/\r?\n/)) {
+            const i=line.indexOf('=');
+            if (i>0 && /KEY|DATABASE/.test(line.slice(0,i))) console.log('::add-mask::'+line.slice(i+1));
+          }
+          for (const user of Object.values(JSON.parse(fs.readFileSync('.env.demo','utf8')).users)) console.log('::add-mask::'+user.password);
+          NODE
+      - name: Autorización real y RLS
+        run: |
+          npm run test:integration
+          npm run db:test
+      - name: Compilación Next.js
+        run: npm run build
+      - name: Navegador y accesibilidad
+        run: |
+          npx playwright install --with-deps chromium
+          npm run start -- --port 5300 > .ci-next.log 2>&1 &
+          echo $! > .ci-next.pid
+          node --input-type=module <<'NODE'
+          let ready=false;
+          for(let i=0;i<90;i++) {
+            try { if((await fetch('http://127.0.0.1:5300/api/health')).ok){ready=true;break;} } catch {}
+            await new Promise(resolve=>setTimeout(resolve,1000));
+          }
+          if(!ready) throw Error('Next.js no disponible en la instancia local');
+          NODE
+          npm run test:e2e
+      - name: Capturas sintéticas del recorrido aprobado
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: momapp-capturas-demo
+          path: |
+            test-results/inicio-desktop.png
+            test-results/inicio-mobile.png
+          retention-days: 1
+      - name: Detener solo la instancia de este runner
+        if: always()
+        run: npm run db:stop
