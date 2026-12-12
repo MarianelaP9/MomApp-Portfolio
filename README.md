@@ -62,6 +62,8 @@ npm run db:stop
 
 ## Verificación
 
+**Actions aprobado:** 12 unitarias, 13 de integración, 49 comprobaciones RLS y 23 de navegador/accesibilidad; compilación aprobada.
+
 ```sh
 npm run lint
 npm run typecheck

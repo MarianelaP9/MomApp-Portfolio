@@ -20,7 +20,7 @@ docker compose up -d --build
 docker compose ps
 ```
 
-`db:start` comprueba o crea una red exclusiva de desarrollo, inicia Supabase CLI con puertos explícitos en loopback y verifica las direcciones efectivas. Si ya existe un entorno con puertos incompatibles, resolverlo sin detener ni modificar proyectos ajenos. No iniciar otra instancia desde el directorio original.
+`db:start` comprueba o crea una red exclusiva limitada a loopback y verifica las direcciones efectivas antes de cargar datos. Linux usa la red nativa de Docker; Windows añade el transporte named pipe para Docker Desktop. Si ya existe un entorno con puertos incompatibles, resolverlo sin detener ni modificar proyectos ajenos. No iniciar otra instancia desde el directorio original.
 
 `local:env` toma la configuración de la instancia local, valida la dirección y escribe `.env.local` sin mostrar claves. Si el archivo existe, termina con aviso y lo conserva. No introducir URLs ni claves de Supabase remoto. `.env.example` contiene nombres y finalidad de variables, sin credenciales.
 

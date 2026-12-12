@@ -6,4 +6,10 @@ Los informes `validacion-etapa-01.md` y `ui-etapa-01-1.md` conservan resultados 
 
 La publicación se revisa con Gitleaks y una búsqueda de los valores de los entornos privados, sin imprimir secretos. Los archivos `.env.local`, `.env.demo`, dependencias instaladas, cachés y datos de servicios quedan fuera de Git.
 
-Resultado de GitHub Actions de la copia independiente: pendiente de la primera ejecución. El workflow comprobará lint, tipos, unitarias, build, RLS, integración y navegador sobre datos sintéticos en un runner efímero, sin despliegues.
+## Resultado de esta edición
+
+[GitHub Actions aprobado](https://github.com/MarianelaP9/MomApp-Portfolio/actions/runs/49031997575), código `4c0f72b`. npm ci y auditoría sin hallazgos; Gitleaks sin secretos; lint y TypeScript aprobados; **12 unitarias, 13 de integración HTTP, 49 comprobaciones RLS/pgTAP y 23 pruebas de navegador/accesibilidad aprobadas**. Compilación Next.js aprobada. Se usó Supabase real local e independiente en un runner Ubuntu efímero, con datos sintéticos y puertos verificados en loopback, sin despliegues.
+
+Se corrigieron metadatos de dependencias opcionales para instalación limpia y el arranque de Supabase en Linux: la red dedicada limita los puertos y se verifican antes de sembrar datos. Windows conserva el transporte de named pipe para Docker Desktop. Los contenedores transitorios sin puertos publicados pasan sin modificaciones; los servicios publicados requieren la identidad del proyecto. El comprobador de recuperación distingue el aviso visible del anunciador de Next.js; no se modificó la pantalla.
+
+Las capturas existentes de UX corresponden al origen avanzado; las capturas actuales del CI se conservan como evidencia privada de esta publicación. La documentación posterior no cambia el código probado. Esta edición no se ejecutó en teléfonos físicos ni representa una validación de producción.
