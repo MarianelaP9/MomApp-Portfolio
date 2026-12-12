@@ -53,7 +53,7 @@ test("recuperación de acceso no revela existencia de cuenta", async ({ page }) 
   await page.getByRole("button", { name: "Solicitar enlace de acceso" }).click();
   await expect(page.getByRole("status")).toContainText("Si existe una cuenta");
   await page.goto("/auth/confirm?token_hash=invalid&type=recovery");
-  await expect(page.getByRole("alert")).toContainText("El enlace no es válido");
+  await expect(page.getByRole("alert").filter({ hasText: "El enlace no es válido" })).toContainText("El enlace no es válido");
 });
 
 async function localEmailLink(address: string, type: "invite" | "recovery") {
