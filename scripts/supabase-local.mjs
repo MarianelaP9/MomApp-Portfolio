@@ -13,7 +13,11 @@ if (action === 'start') {
   if (options['com.docker.network.bridge.host_binding_ipv4']!=='127.0.0.1') throw new Error('La red existente no restringe los puertos a loopback. No se modificó.');
   console.log('Iniciando Supabase local en red de desarrollo con puertos restringidos...');
   try {
-    await withLoopbackDocker(env=>promisify(execFile)(process.execPath,[cli,'start','--network-id',network],{env,maxBuffer:32*1024*1024}));
+    const start=env=>promisify(execFile)(process.execPath,[cli,'start','--network-id',network],{env,maxBuffer:32*1024*1024,timeout:10*60*1000});
+    // Linux Docker honors the dedicated bridge's loopback binding. Docker Desktop
+    // additionally uses the original named-pipe transport. Verify both before seeding.
+    if(process.platform==='win32') await withLoopbackDocker(start);
+    else await start({...process.env,SUPABASE_TELEMETRY_DISABLED:'1'});
   } catch (error) {
     // Keep status output with API keys out of logs. Startup diagnostics contain no account records.
     const diagnostic=String(error.stderr ?? '').replace(/eyJ[A-Za-z0-9_.-]+/g,'[redactado]').replace(/sb_(secret|publishable)_[A-Za-z0-9_-]+/g,'[redactado]');

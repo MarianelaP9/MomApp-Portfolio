@@ -48,6 +48,7 @@ jobs:
           npm test
       - name: Supabase exclusivamente local e independiente
         id: services
+        timeout-minutes: 12
         run: |
           npm run db:start
           npm run local:env
